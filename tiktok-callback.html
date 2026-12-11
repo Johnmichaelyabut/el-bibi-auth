@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-a55aJ53EaxL76sfPLMh9viUAXtAFasIwfP6iBdhkVcw='; base-uri 'none'; form-action 'none'">
+  <title>EL-BIBI · TikTok sign-in</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #c8103a; }
+    body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 1.5rem 1rem;
+           background: #f4f4f4; color: #1d1d1f; }
+    main { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 1.25rem;
+           box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+    p { margin: .5rem 0; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 7rem; font: 13px/1.4 ui-monospace, Consolas, monospace;
+               padding: .5rem; border: 1px solid #999; border-radius: 8px; resize: vertical; background: inherit; color: inherit; }
+    button { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 10px; background: var(--accent);
+             color: #fff; font: inherit; font-weight: 600; cursor: pointer; margin-top: .75rem; }
+    button:focus-visible { outline: 3px solid #25f4ee; outline-offset: 2px; }
+    .error { color: #b3261e; font-weight: 600; }
+    .note { font-size: .875rem; color: #5b6275; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a2035; color: #f1f1f1; }
+      main { background: #202940; box-shadow: none; }
+      .note { color: #c8cfdd; } .error { color: #ff8a80; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Almost done</h1>
+    <p id="msg">Copy the address below, then paste it on EL-BIBI’s <strong>TikTok</strong> page and tap <strong>Finish connecting</strong>.</p>
+    <label for="addr" class="note">This page’s full address (it holds the one-time sign-in code):</label>
+    <textarea id="addr" readonly></textarea>
+    <button type="button" id="copy">Copy address</button>
+    <p class="note" id="copied" aria-live="polite"></p>
+    <p class="note">This page only shows the address. It sends nothing anywhere and keeps nothing.
+      The code works once, for a few minutes, and only together with EL-BIBI’s secret key.</p>
+  </main>
+  <script>
+    (function () {
+      var addr = document.getElementById('addr');
+      var href = window.location.href;
+      addr.value = href;
+      var q = new URLSearchParams(window.location.search);
+      if (q.get('error')) {
+        var m = document.getElementById('msg');
+        m.className = 'error';
+        m.textContent = 'TikTok did not connect: ' + (q.get('error_description') || q.get('error')) + '. Go back to EL-BIBI and tap Connect TikTok again.';
+      } else if (!q.get('code')) {
+        document.getElementById('msg').textContent = 'No sign-in code here. Start from EL-BIBI’s TikTok page and tap Connect TikTok.';
+      }
+      document.getElementById('copy').addEventListener('click', function () {
+        addr.select();
+        var done = function () { document.getElementById('copied').textContent = 'Copied.'; };
+        if (navigator.clipboard) { navigator.clipboard.writeText(href).then(done, function () { document.execCommand('copy'); done(); }); }
+        else { document.execCommand('copy'); done(); }
+      });
+    })();
+  </script>
+</body>
+</html>
